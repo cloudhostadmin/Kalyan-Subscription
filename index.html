@@ -155,7 +155,7 @@
         .submit-btn:disabled { opacity:.6; cursor:not-allowed; }
         .required { color:#e74c3c; }
 
-        /* [referral] optional bookseller referral code - checked at once on kalyangitapress.org */
+        /* [referral] optional bookseller seller code - checked at once on kalyangitapress.org */
         .dealer-box { background:#fffbf0; border:2px solid #f0dcae; border-radius:10px; padding:14px 16px; margin-bottom:22px; }
         .dealer-label { font-size:12px; font-weight:700; color:#8b6914; text-transform:uppercase; letter-spacing:.5px; margin-bottom:6px; }
         .dealer-hint { font-size:13px; color:#666; margin-top:3px; }
@@ -342,12 +342,12 @@
 
         <!-- [referral] optional, just before payment: a registered bookseller's code, typed by hand and checked at once -->
         <div class="dealer-box" id="dealerBox">
-            <label for="dealerCode" class="dealer-label" data-i18n="dealerTitle">रेफ़रल कोड (यदि हो)</label>
+            <label for="dealerCode" class="dealer-label" data-i18n="dealerTitle">विक्रेता कोड (यदि हो)</label>
             <div class="dealer-entry-row">
                 <input type="text" id="dealerCode" maxlength="40" autocomplete="off" autocapitalize="characters">
             </div>
             <div class="dealer-msg" id="dealerMsg"></div>
-            <div class="dealer-hint" data-i18n="noRefHint">रेफ़रल कोड नहीं है? इसे खाली छोड़ दें।</div>
+            <div class="dealer-hint" data-i18n="noRefHint">विक्रेता कोड नहीं है? इसे खाली छोड़ दें।</div>
         </div>
 
         <button type="submit" id="submitBtn" class="submit-btn" data-i18n="submitDefault">
@@ -364,7 +364,7 @@
 // ══════════════════════════════════════════════════════════════
 const APPS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbzJsWpIz_YRac1ROsO7QwXACuov2Pi4Z8dWPohF8VsJca7E9bQIPqkxvzmfagK-AFzGUA/exec';
 
-// [referral] referral codes are checked on the Kalyan server (only the bookseller's name/city comes back)
+// [referral] seller codes are checked on the Kalyan server (only the bookseller's name/city comes back)
 const REFERRAL_LOOKUP_URL = 'https://kalyangitapress.org/api/referral/lookup';
 
 // ══════════════════════════════════════════════════════════════
@@ -415,9 +415,9 @@ const I18N = {
     errEmail:'कृपया सही ईमेल आईडी भरें।',
     onlyEnglish:'कृपया केवल अंग्रेज़ी में भरें',
     errPay:'भुगतान आरम्भ नहीं हो सका।',
-    dealerTitle:'रेफ़रल कोड (यदि हो)', phDealer:'पुस्तक-विक्रेता का रेफ़रल कोड', dealerCheck:'जाँचें', noRefHint:'रेफ़रल कोड नहीं है? इसे खाली छोड़ दें।',
-    dealerChecking:'जाँच हो रही है...', dealerBad:'यह रेफ़रल कोड पंजीकृत नहीं है — सही कोड लिखें या इसे खाली छोड़ दें।',
-    dealerNet:'जाँच नहीं हो सकी — कृपया पुनः प्रयास करें।', errDealer:'रेफ़रल कोड सही नहीं है — कृपया सही कोड लिखें या इसे खाली छोड़ दें।'
+    dealerTitle:'विक्रेता कोड (यदि हो)', phDealer:'पुस्तक-विक्रेता का विक्रेता कोड', dealerCheck:'जाँचें', noRefHint:'विक्रेता कोड नहीं है? इसे खाली छोड़ दें।',
+    dealerChecking:'जाँच हो रही है...', dealerBad:'यह विक्रेता कोड पंजीकृत नहीं है — सही कोड लिखें या इसे खाली छोड़ दें।',
+    dealerNet:'जाँच नहीं हो सकी — कृपया पुनः प्रयास करें।', errDealer:'विक्रेता कोड सही नहीं है — कृपया सही कोड लिखें या इसे खाली छोड़ दें।'
   },
   en: {
     title:'Kalyan Rashtrabhakti Ank', subTitle:'कल्याण राष्ट्रभक्ति-अङ्क',
@@ -451,9 +451,9 @@ const I18N = {
     errEmail:'Please enter a valid email ID.',
     onlyEnglish:'Please type in English only',
     errPay:'Could not start payment.',
-    dealerTitle:'Referral code (if any)', phDealer:"Bookseller's referral code", dealerCheck:'Check', noRefHint:'No referral code? Just leave it empty.',
-    dealerChecking:'Checking...', dealerBad:'This referral code is not registered — correct it or leave it empty.',
-    dealerNet:'Could not check — please try again.', errDealer:'The referral code is not valid — please correct it or leave it empty.'
+    dealerTitle:'Seller code (if any)', phDealer:"Bookseller's seller code", dealerCheck:'Check', noRefHint:'No seller code? Just leave it empty.',
+    dealerChecking:'Checking...', dealerBad:'This seller code is not registered — correct it or leave it empty.',
+    dealerNet:'Could not check — please try again.', errDealer:'The seller code is not valid — please correct it or leave it empty.'
   }
 };
 

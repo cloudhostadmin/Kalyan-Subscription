@@ -344,8 +344,7 @@
         <div class="dealer-box" id="dealerBox">
             <label for="dealerCode" class="dealer-label" data-i18n="dealerTitle">रेफ़रल कोड (यदि हो)</label>
             <div class="dealer-entry-row">
-                <input type="text" id="dealerCode" maxlength="40" autocomplete="off" autocapitalize="characters" data-i18n-ph="phDealer" placeholder="रेफ़रल कोड">
-                <button type="button" id="dealerCheckBtn" data-i18n="dealerCheck">जाँचें</button>
+                <input type="text" id="dealerCode" maxlength="40" autocomplete="off" autocapitalize="characters">
             </div>
             <div class="dealer-msg" id="dealerMsg"></div>
             <div class="dealer-hint" data-i18n="noRefHint">रेफ़रल कोड नहीं है? इसे खाली छोड़ दें।</div>
@@ -683,12 +682,11 @@ async function checkDealerCode() {
     } catch (e) { if (seq === dealerSeq) dealerMsg(t('dealerNet'), 'err'); }
     return DEALER;
 }
-document.getElementById('dealerCheckBtn').addEventListener('click', checkDealerCode);
 document.getElementById('dealerCode').addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); checkDealerCode(); } });
 document.getElementById('dealerCode').addEventListener('input', () => {
     DEALER = null; dealerChecked = ''; dealerSeq++; dealerMsg('');
     clearTimeout(dealerTimer);
-    if (document.getElementById('dealerCode').value.trim().length >= 3) dealerTimer = setTimeout(checkDealerCode, 600);
+    if (document.getElementById('dealerCode').value.trim()) dealerTimer = setTimeout(checkDealerCode, 600);   // checked by itself 0.6 s after typing stops
 });
 document.getElementById('dealerCode').addEventListener('blur', () => { if (document.getElementById('dealerCode').value.trim()) checkDealerCode(); });
 

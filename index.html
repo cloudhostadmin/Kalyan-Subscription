@@ -155,6 +155,16 @@
         .submit-btn:disabled { opacity:.6; cursor:not-allowed; }
         .required { color:#e74c3c; }
 
+        /* [referral] optional bookseller referral code - checked at once on kalyangitapress.org */
+        .dealer-box { background:#fffbf0; border:2px solid #f0dcae; border-radius:10px; padding:14px 16px; margin-bottom:22px; }
+        .dealer-label { font-size:12px; font-weight:700; color:#8b6914; text-transform:uppercase; letter-spacing:.5px; margin-bottom:6px; }
+        .dealer-hint { font-size:13px; color:#666; margin-top:3px; }
+        .dealer-entry-row { display:flex; gap:8px; }
+        .dealer-entry-row input { flex:1; }
+        .dealer-entry-row button { background:linear-gradient(135deg,#d4a017,#c17817); color:#fff; border:none; border-radius:8px; padding:0 18px; font-weight:700; cursor:pointer; font-family:inherit; white-space:nowrap; }
+        .dealer-msg { font-size:13px; margin-top:6px; min-height:18px; }
+        .dealer-msg.err { color:#dc3545; } .dealer-msg.ok { color:#28a745; }
+
         .hidden { display:none !important; }
 
         /* ── LOADING ── */
@@ -330,6 +340,17 @@
             <div class="char-count"><span id="charCount">0</span>/200</div>
         </div>
 
+        <!-- [referral] optional, just before payment: a registered bookseller's code, typed by hand and checked at once -->
+        <div class="dealer-box" id="dealerBox">
+            <label for="dealerCode" class="dealer-label" data-i18n="dealerTitle">रेफ़रल कोड (यदि हो)</label>
+            <div class="dealer-entry-row">
+                <input type="text" id="dealerCode" maxlength="40" autocomplete="off" autocapitalize="characters" data-i18n-ph="phDealer" placeholder="पुस्तक-विक्रेता का रेफ़रल कोड">
+                <button type="button" id="dealerCheckBtn" data-i18n="dealerCheck">जाँचें</button>
+            </div>
+            <div class="dealer-msg" id="dealerMsg"></div>
+            <div class="dealer-hint" data-i18n="noRefHint">रेफ़रल कोड नहीं है? इसे खाली छोड़ दें।</div>
+        </div>
+
         <button type="submit" id="submitBtn" class="submit-btn" data-i18n="submitDefault">
             भुगतान हेतु आगे बढ़ें
         </button>
@@ -343,6 +364,9 @@
 //  ⚙️  STEP 1: PASTE YOUR APPS SCRIPT URL HERE AFTER DEPLOYING
 // ══════════════════════════════════════════════════════════════
 const APPS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbzJsWpIz_YRac1ROsO7QwXACuov2Pi4Z8dWPohF8VsJca7E9bQIPqkxvzmfagK-AFzGUA/exec';
+
+// [referral] referral codes are checked on the Kalyan server (only the bookseller's name/city comes back)
+const REFERRAL_LOOKUP_URL = 'https://kalyangitapress.org/api/referral/lookup';
 
 // ══════════════════════════════════════════════════════════════
 //  ⚙️  PLAN DEFINITIONS — display ke liye. Asli amount server
@@ -391,7 +415,10 @@ const I18N = {
     errMobile:'कृपया सही 10 अंकों का मोबाइल नंबर भरें।',
     errEmail:'कृपया सही ईमेल आईडी भरें।',
     onlyEnglish:'कृपया केवल अंग्रेज़ी में भरें',
-    errPay:'भुगतान आरम्भ नहीं हो सका।'
+    errPay:'भुगतान आरम्भ नहीं हो सका।',
+    dealerTitle:'रेफ़रल कोड (यदि हो)', phDealer:'पुस्तक-विक्रेता का रेफ़रल कोड', dealerCheck:'जाँचें', noRefHint:'रेफ़रल कोड नहीं है? इसे खाली छोड़ दें।',
+    dealerChecking:'जाँच हो रही है...', dealerBad:'यह रेफ़रल कोड पंजीकृत नहीं है — सही कोड लिखें या इसे खाली छोड़ दें।',
+    dealerNet:'जाँच नहीं हो सकी — कृपया पुनः प्रयास करें।', errDealer:'रेफ़रल कोड सही नहीं है — कृपया सही कोड लिखें या इसे खाली छोड़ दें।'
   },
   en: {
     title:'Kalyan Rashtrabhakti Ank', subTitle:'कल्याण राष्ट्रभक्ति-अङ्क',
@@ -424,7 +451,10 @@ const I18N = {
     errMobile:'Please enter a valid 10-digit mobile number.',
     errEmail:'Please enter a valid email ID.',
     onlyEnglish:'Please type in English only',
-    errPay:'Could not start payment.'
+    errPay:'Could not start payment.',
+    dealerTitle:'Referral code (if any)', phDealer:"Bookseller's referral code", dealerCheck:'Check', noRefHint:'No referral code? Just leave it empty.',
+    dealerChecking:'Checking...', dealerBad:'This referral code is not registered — correct it or leave it empty.',
+    dealerNet:'Could not check — please try again.', errDealer:'The referral code is not valid — please correct it or leave it empty.'
   }
 };
 
@@ -632,6 +662,36 @@ EN_FIELDS.forEach(id => {
     el.addEventListener('compositionend', clean);
 });
 
+// ── [referral] REFERRAL CODE: checked as it is typed (empty = no referral) ─────
+let DEALER = null, dealerSeq = 0, dealerTimer = null, dealerChecked = '';
+function dealerMsg(text, cls) { const m = document.getElementById('dealerMsg'); m.textContent = text || ''; m.className = 'dealer-msg' + (cls ? ' ' + cls : ''); }
+async function checkDealerCode() {
+    clearTimeout(dealerTimer);
+    const code = document.getElementById('dealerCode').value.trim();
+    if (code === dealerChecked && (DEALER || !code)) return DEALER;
+    DEALER = null; dealerChecked = '';
+    if (!code) { dealerMsg(''); return null; }
+    const seq = ++dealerSeq;
+    dealerMsg(t('dealerChecking'));
+    try {
+        const r = await fetch(REFERRAL_LOOKUP_URL + '?code=' + encodeURIComponent(code));
+        const j = await r.json();
+        if (seq !== dealerSeq) return DEALER;                       // a newer check has started
+        dealerChecked = code;
+        if (j.ok) { DEALER = j.dealer; dealerMsg('✓ ' + j.dealer.name + (j.dealer.city ? ' — ' + j.dealer.city : ''), 'ok'); }
+        else dealerMsg(t('dealerBad'), 'err');
+    } catch (e) { if (seq === dealerSeq) dealerMsg(t('dealerNet'), 'err'); }
+    return DEALER;
+}
+document.getElementById('dealerCheckBtn').addEventListener('click', checkDealerCode);
+document.getElementById('dealerCode').addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); checkDealerCode(); } });
+document.getElementById('dealerCode').addEventListener('input', () => {
+    DEALER = null; dealerChecked = ''; dealerSeq++; dealerMsg('');
+    clearTimeout(dealerTimer);
+    if (document.getElementById('dealerCode').value.trim().length >= 3) dealerTimer = setTimeout(checkDealerCode, 600);
+});
+document.getElementById('dealerCode').addEventListener('blur', () => { if (document.getElementById('dealerCode').value.trim()) checkDealerCode(); });
+
 // ── FORM SUBMIT → APPS SCRIPT (order + hash) → PAYU PAGE ─────
 document.getElementById('kalyanForm').addEventListener('submit', async function(e) {
     e.preventDefault();
@@ -672,6 +732,12 @@ document.getElementById('kalyanForm').addEventListener('submit', async function(
         return;
     }
 
+    if (document.getElementById('dealerCode').value.trim() && !(await checkDealerCode())) {    // [referral] a typed code must be a registered one
+        alert(t('errDealer'));
+        document.getElementById('dealerBox').scrollIntoView({ behavior:'smooth', block:'center' });
+        return;
+    }
+
     const btn = document.getElementById('submitBtn');
     btn.disabled = true;
     btn.textContent = t('submitting');
@@ -695,7 +761,8 @@ document.getElementById('kalyanForm').addEventListener('submit', async function(
         mobileNumber:      mobile,
         emailId:           document.getElementById('emailId').value.trim(),
         alternateMobile:   document.getElementById('alternateMobile').value.trim(),
-        remarks:           document.getElementById('remarks').value
+        remarks:           document.getElementById('remarks').value,
+        dealerCode:        DEALER ? DEALER.code : ''                           // [referral] empty = no referral
     };
 
     try {

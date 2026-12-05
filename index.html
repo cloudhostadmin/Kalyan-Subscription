@@ -186,6 +186,14 @@
         @keyframes spin { 0%{transform:rotate(0deg)} 100%{transform:rotate(360deg)} }
         .loading-spinner p { color:#333; font-weight:500; }
 
+        /* [invite] message shown only when opened from a personal SMS invitation (?invite=1) - same as the old invitation page */
+        .invite-msg { margin:0 0 22px; }
+        .invite-msg .greet { color:#c17817; font-size:20px; font-weight:700; text-align:center; margin:4px 0 6px; font-family:'Noto Sans Devanagari','Segoe UI',sans-serif; }
+        .invite-msg .hello { font-size:16px; font-weight:600; margin:12px 0 8px; font-family:'Noto Sans Devanagari','Segoe UI',sans-serif; }
+        .invite-msg .overview p { font-size:15px; line-height:1.75; margin-bottom:8px; color:#444; font-family:'Noto Sans Devanagari','Segoe UI',sans-serif; }
+        .invite-msg .gift { background:linear-gradient(135deg,#fff3d6 0%,#ffe8b0 100%); border:2px solid #d4a017; border-radius:12px; padding:14px 16px; margin:14px 0 4px; font-size:15px; line-height:1.7; font-family:'Noto Sans Devanagari','Segoe UI',sans-serif; }
+        .invite-msg .gift b { color:#a5600a; font-size:16px; }
+
         @media(max-width:600px){
             .container { padding:25px; }
             .header-section { flex-direction:column; align-items:center; text-align:center; gap:15px; }
@@ -228,6 +236,18 @@
         <img src="https://raw.githubusercontent.com/cloudhostadmin/Kalyan-Subscription/main/Bharat%20Mata.jpg.jpeg"
              alt="कल्याण राष्ट्रभक्ति-अङ्क" class="header-image" id="rightLogo"
              onerror="this.style.display='none'">
+    </div>
+
+    <!-- [invite] personal SMS invitation message (shown only with ?invite=1; the name comes from the link) -->
+    <div class="invite-msg hidden" id="inviteMsg">
+        <div class="greet" data-i18n="inviteGreet">गीता प्रेस, गोरखपुर परिवार का सादर हरिस्मरण!</div>
+        <div class="hello hidden" id="inviteHello"></div>
+        <div class="overview">
+            <p data-i18n="inviteOv1"></p>
+            <p data-i18n="inviteOv2"></p>
+            <p data-i18n="inviteOv3"></p>
+        </div>
+        <div class="gift"><b data-i18n="inviteGiftTitle">🎁 विशेष भेंट</b><br><span data-i18n="inviteGift"></span></div>
     </div>
 
     <!-- ═══════════ STEP 1 : SUBSCRIPTION TYPE ═══════════ -->
@@ -415,6 +435,11 @@ const I18N = {
     errEmail:'कृपया सही ईमेल आईडी भरें।',
     onlyEnglish:'कृपया केवल अंग्रेज़ी में भरें',
     errPay:'भुगतान आरम्भ नहीं हो सका।',
+    inviteGreet:'गीता प्रेस, गोरखपुर परिवार का सादर हरिस्मरण!', inviteHello:'आदरणीय {name} जी,',
+    inviteOv1:"'कल्याण' सनातन धर्म को समर्पित धार्मिक पत्र है — वेद, उपनिषद्, पुराण, महाभारत एवं रामायण जैसे शास्त्रों के आधार पर अध्यात्म, भक्ति, ज्ञान, वैराग्य एवं सदाचार का निष्पक्ष प्रचार।",
+    inviteOv2:"अपने १०१वें वर्ष में 'कल्याण' बिना किसी बाहरी विज्ञापन के आज भी अपनी परम्परागत शैली में प्रकाशित हो रहा है — अब तक लगभग १७ करोड़ ५० लाख प्रतियाँ।",
+    inviteOv3:"आपसे विनम्र अनुरोध है कि 'कल्याण' के सदस्य बनें, अन्य को प्रेरित करें एवं सनातन के प्रचार में सहभागी बनें।",
+    inviteGiftTitle:'🎁 विशेष भेंट', inviteGift:'अभी सदस्यता ग्रहण करने पर आपको 2027 के सभी 12 अंक (विशेषांक एवं 11 मासिक अंक) के अतिरिक्त दिसम्बर 2026 का मासिक अंक भी भेजा जायेगा।',
     dealerTitle:'विक्रेता कोड (यदि हो)', phDealer:'पुस्तक-विक्रेता का विक्रेता कोड', dealerCheck:'जाँचें', noRefHint:'विक्रेता कोड नहीं है? इसे खाली छोड़ दें।',
     dealerChecking:'जाँच हो रही है...', dealerBad:'यह विक्रेता कोड पंजीकृत नहीं है — सही कोड लिखें या इसे खाली छोड़ दें।',
     dealerNet:'जाँच नहीं हो सकी — कृपया पुनः प्रयास करें।', errDealer:'विक्रेता कोड सही नहीं है — कृपया सही कोड लिखें या इसे खाली छोड़ दें।'
@@ -451,6 +476,11 @@ const I18N = {
     errEmail:'Please enter a valid email ID.',
     onlyEnglish:'Please type in English only',
     errPay:'Could not start payment.',
+    inviteGreet:'Respectful greetings from the Gita Press, Gorakhpur family!', inviteHello:'Dear {name} ji,',
+    inviteOv1:"'Kalyan' is a religious magazine devoted to Sanatan Dharma — spreading spirituality, devotion, knowledge, detachment and right conduct, impartially, on the basis of the Vedas, Upanishads, Puranas, Mahabharata and Ramayana.",
+    inviteOv2:"Now in its 101st year, 'Kalyan' is still published in its traditional style without any outside advertising — about 17.5 crore copies so far.",
+    inviteOv3:"We humbly request you to become a member of 'Kalyan', encourage others, and take part in spreading Sanatan Dharma.",
+    inviteGiftTitle:'🎁 Special gift', inviteGift:'Subscribe now and, in addition to all 12 issues of 2027 (the special issue and 11 monthly issues), you will also receive the monthly issue of December 2026.',
     dealerTitle:'Seller code (if any)', phDealer:"Bookseller's seller code", dealerCheck:'Check', noRefHint:'No seller code? Just leave it empty.',
     dealerChecking:'Checking...', dealerBad:'This seller code is not registered — correct it or leave it empty.',
     dealerNet:'Could not check — please try again.', errDealer:'The seller code is not valid — please correct it or leave it empty.'
@@ -477,6 +507,8 @@ function setLang(code) {
     document.querySelectorAll('.lang-btn').forEach(b => {
         b.classList.toggle('active', b.getAttribute('data-lang') === LANG);
     });
+
+    renderInvite();
 
     // plan chuna ja chuka ho to hint aur button dobara likho
     if (selectedPlan && PLANS[selectedPlan]) applyPlan(selectedPlan);
@@ -615,6 +647,18 @@ function hideLoading() { document.getElementById('loadingOverlay').classList.add
 // ── INIT ──────────────────────────────────────────────────────
 setLang(getParam('lang') || 'hi');
 populateFromUrl();
+
+// ── [invite] PERSONAL SMS INVITATION: greeting + Kalyan message above the form (only with ?invite=1) ──
+function renderInvite() {
+    const box = document.getElementById('inviteMsg');
+    if (!box || getParam('invite') !== '1') return;
+    box.classList.remove('hidden');
+    const name = [getParam('firstName'), getParam('lastName')].filter(Boolean).join(' ').trim();
+    const h = document.getElementById('inviteHello');
+    h.textContent = name ? t('inviteHello', { name: name }) : '';
+    h.classList.toggle('hidden', !name);
+}
+renderInvite();
 
 
 // ── SIRF ENGLISH INPUT ─────────────────────────────────────────

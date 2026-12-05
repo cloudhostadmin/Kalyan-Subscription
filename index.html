@@ -341,9 +341,9 @@
         </div>
 
         <div class="form-group">
-            <label for="emailId"><span data-i18n="email">ईमेल आईडी</span> <span class="required">*</span></label>
-            <input type="email" id="emailId" name="emailId" required
-                   data-i18n-ph="phEmail" placeholder="Please provide it to ensure smoother and easier communication">
+            <label for="emailId"><span data-i18n="email">ईमेल आईडी</span></label>
+            <input type="email" id="emailId" name="emailId"
+                   data-i18n-ph="phEmail" placeholder="सुगम एवं सरल संवाद हेतु भरें (वैकल्पिक)">
         </div>
 
         <div class="form-group">
@@ -418,7 +418,7 @@ const I18N = {
     pincode:'पिन कोड', phPincode:'6 अंक',
     city:'नगर / जिला', state:'राज्य', phAuto:'स्वतः भरेगा',
     mobile:'मोबाइल नंबर', phMobile:'10 अंकों का मोबाइल नंबर',
-    email:'ईमेल आईडी',   phEmail:'सुगम एवं सरल संवाद हेतु कृपया अवश्य भरें',
+    email:'ईमेल आईडी',   phEmail:'सुगम एवं सरल संवाद हेतु भरें (वैकल्पिक)',
     altMobile:'वैकल्पिक मोबाइल / व्हाट्सएप नंबर', phAltMobile:'वैकल्पिक नंबर (वैकल्पिक)',
     submitDefault:'भुगतान हेतु आगे बढ़ें',
     payBtn:'₹{amt} का भुगतान करें',
@@ -459,7 +459,7 @@ const I18N = {
     pincode:'Pincode', phPincode:'6-digit',
     city:'City / District', state:'State', phAuto:'Auto-filled',
     mobile:'Mobile Number', phMobile:'10-digit mobile number',
-    email:'Email ID',       phEmail:'Please provide it to ensure smoother and easier communication',
+    email:'Email ID',       phEmail:'Optional — for smoother and easier communication',
     altMobile:'Alternate Mobile / WhatsApp Number', phAltMobile:'Enter alternate number (optional)',
     submitDefault:'Proceed to Payment',
     payBtn:'Pay ₹{amt}',
@@ -768,7 +768,7 @@ document.getElementById('kalyanForm').addEventListener('submit', async function(
     }
 
     const email = document.getElementById('emailId').value.trim();
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) {
+    if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) {     // optional; checked only when filled
         alert(t('errEmail'));
         document.getElementById('emailId').focus();
         return;
